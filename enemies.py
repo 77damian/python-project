@@ -8,6 +8,8 @@ from constants import *
 class Enemy(pygame.sprite.Sprite):
     """Walks to its target building and attacks it once in range."""
 
+    _image_cache = {}
+
     def __init__(self, x, y, enemy_id=1):
         super().__init__()
         self.enemy_id = enemy_id
@@ -26,12 +28,21 @@ class Enemy(pygame.sprite.Sprite):
         self.attack_cooldown = data["attack_cooldown"]
         self.gold_reward = data["gold_reward"]
         self.bullet_speed = data["bullet_speed"]
+        self.bullet_img = self._load_image(data["bullet_img"])
 
         # placeholder graphics
         size = self.radius * 2
         self.image = pygame.Surface((size, size), pygame.SRCALPHA)
         pygame.draw.circle(self.image, self.color, (self.radius, self.radius), self.radius)
         self.rect = self.image.get_rect(center=(round(x), round(y)))
+
+    @classmethod
+    def _load_image(cls, path):
+        if path is None:
+            return None
+        if path not in cls._image_cache:
+            cls._image_cache[path] = pygame.image.load(path).convert_alpha()
+        return cls._image_cache[path]
 
     def set_target(self, building):
         self.target = building
@@ -92,7 +103,14 @@ class ArcherEnemy(Enemy):
         super().__init__(x, y, enemy_id=self.ID)
 
     def attack(self, bullets):
-        bullets.add(Bullet(self.pos, self.target, self.damage, self.bullet_speed))
+        bullet = Bullet(
+            pos=self.pos,
+            target=self.target,
+            damage=self.damage,
+            speed=self.bullet_speed,
+            image=self.bullet_img,
+        )
+        bullets.add(bullet)
 
 
 # random point on the border of the world

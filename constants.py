@@ -16,56 +16,6 @@ tile_size = TILE_SIZE
 CRYSTAL_TOKEN = "C"
 CRYSTAL_HEALTH = 1000
 
-# distances in world px, speeds in px/s, cooldown in seconds
-ENEMIES_DATA = {
-    1: {
-        "name": "WarriorEnemy",
-        "color": "red",
-        "radius": 12,
-        "health": 100,
-        "damage": 10,
-        "speed": 60,
-        "attack_range": 4,
-        "attack_cooldown": 1.0,
-        "gold_reward": 10,
-        "bullet_speed": 0,
-    },
-    2: {
-        "name": "TankEnemy",
-        "color": "navy",
-        "radius": 24,
-        "health": 200,
-        "damage": 40,
-        "speed": 30,
-        "attack_range": 4,
-        "attack_cooldown": 2.0,
-        "gold_reward": 25,
-        "bullet_speed": 0,
-    },
-    3: {
-        "name": "ArcherEnemy",
-        "color": "yellow",
-        "radius": 10,
-        "health": 80,
-        "damage": 6,
-        "speed": 70,
-        "attack_range": 180,
-        "attack_cooldown": 1.5,
-        "gold_reward": 15,
-        "bullet_speed": 300,
-    },
-}
-
-# delay and spawn_interval in seconds
-# enemies: {enemy id: count}, spawned in listed order
-WAVES = {
-    1: {
-        "delay": 5.0,
-        "spawn_interval": 1.5,
-        "enemies": {1: 5, 3: 3, 2: 1},
-    },
-}
-
 # world px; enemy counts as "in range" when it is this close to its attack range
 RANGE_TOLERANCE = 0.5
 
@@ -154,7 +104,58 @@ TOWERS_DATA = {
         },
 }
 
+# distances in world px, speeds in px/s, cooldown in seconds
+ENEMIES_DATA = {
+    1: {
+        "name": "WarriorEnemy",
+        "color": "red",
+        "radius": 12,
+        "health": 100,
+        "damage": 10,
+        "speed": 60,
+        "attack_range": 4,
+        "attack_cooldown": 1.0,
+        "gold_reward": 10,
+        "bullet_speed": 0,
+        "bullet_img": None,
+    },
+    2: {
+        "name": "TankEnemy",
+        "color": "navy",
+        "radius": 24,
+        "health": 200,
+        "damage": 40,
+        "speed": 30,
+        "attack_range": 4,
+        "attack_cooldown": 2.0,
+        "gold_reward": 25,
+        "bullet_speed": 0,
+        "bullet_img": None,
+    },
+    3: {
+        "name": "ArcherEnemy",
+        "color": "yellow",
+        "radius": 10,
+        "health": 80,
+        "damage": 6,
+        "speed": 70,
+        "attack_range": 180,
+        "attack_cooldown": 1.5,
+        "gold_reward": 15,
+        "bullet_speed": 300,
+        "bullet_img": BULLET_IMAGES["default"],
+    },
+}
 
+# delay and spawn_interval in seconds
+# enemies: {enemy id: count}, spawned in listed order
+WAVES = {
+    1: {
+        "delay": 5.0,
+        "spawn_interval": 1.5,
+        "enemies": {1: 5, 3: 3, 2: 1},
+    },
+}
 
 
 # ______________________________________________------------------------------------------------
