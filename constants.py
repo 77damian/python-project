@@ -104,11 +104,41 @@ TOWERS_DATA = {
         },
 }
 
+# unit model values are in sprite px
+ENEMY_CANVAS_SIZE = 144
+ENEMY_RECOIL = 5
+ENEMY_RECOIL_TIME = 0.15  # seconds
+ENEMY_CELL_COLOR = (242, 85, 85)
+
+ENEMY_IMAGES = {
+    "dagger": {
+        "leg": "assets/units/dagger-leg.png",
+        "base": "assets/units/dagger-base.png",
+        "body": "assets/units/dagger.png",
+        "weapon": "assets/units/weapons/large-weapon.png",
+        "cell": None,
+    },
+    "fortress": {
+        "leg": "assets/units/fortress-leg.png",
+        "base": "assets/units/fortress-base.png",
+        "body": "assets/units/fortress.png",
+        "weapon": "assets/units/weapons/artillery.png",
+        "cell": "assets/units/fortress-cell.png",
+    },
+    "nova": {
+        "leg": "assets/units/nova-leg.png",
+        "base": "assets/units/nova-base.png",
+        "body": "assets/units/nova.png",
+        "weapon": "assets/units/weapons/heal-weapon.png",
+        "cell": "assets/units/nova-cell.png",
+    },
+}
+
 # distances in world px, speeds in px/s, cooldown in seconds
+# scale: world px per sprite px, stride: distance of one step cycle
 ENEMIES_DATA = {
     1: {
         "name": "WarriorEnemy",
-        "color": "red",
         "radius": 12,
         "health": 100,
         "damage": 10,
@@ -118,10 +148,14 @@ ENEMIES_DATA = {
         "gold_reward": 10,
         "bullet_speed": 0,
         "bullet_img": None,
+        "images": ENEMY_IMAGES["dagger"],
+        "scale": 0.75,
+        "weapon_offset": 16,
+        "leg_swing": 7,
+        "stride": 24,
     },
     2: {
         "name": "TankEnemy",
-        "color": "navy",
         "radius": 24,
         "health": 200,
         "damage": 40,
@@ -131,10 +165,14 @@ ENEMIES_DATA = {
         "gold_reward": 25,
         "bullet_speed": 0,
         "bullet_img": None,
+        "images": ENEMY_IMAGES["fortress"],
+        "scale": 0.7,
+        "weapon_offset": 36,
+        "leg_swing": 9,
+        "stride": 36,
     },
     3: {
         "name": "ArcherEnemy",
-        "color": "yellow",
         "radius": 10,
         "health": 80,
         "damage": 6,
@@ -144,6 +182,11 @@ ENEMIES_DATA = {
         "gold_reward": 15,
         "bullet_speed": 300,
         "bullet_img": BULLET_IMAGES["default"],
+        "images": ENEMY_IMAGES["nova"],
+        "scale": 0.65,
+        "weapon_offset": 18,
+        "leg_swing": 7,
+        "stride": 24,
     },
 }
 

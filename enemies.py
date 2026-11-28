@@ -1,3 +1,4 @@
+import math
 import random
 
 import pygame
@@ -16,10 +17,13 @@ class Enemy(pygame.sprite.Sprite):
         self.pos = pygame.Vector2(x, y)  # position in world space
         self.target = None
         self.cooldown_left = 0.0
+        self.angle = 90.0
+        self.moving = False
+        self.walk_distance = 0.0
+        self.recoil_timer = 0.0
 
         data = ENEMIES_DATA[enemy_id]
         self.name = data["name"]
-        self.color = data["color"]
         self.radius = data["radius"]
         self.health = data["health"]
         self.damage = data["damage"]
@@ -30,11 +34,18 @@ class Enemy(pygame.sprite.Sprite):
         self.bullet_speed = data["bullet_speed"]
         self.bullet_img = self._load_image(data["bullet_img"])
 
-        # placeholder graphics
-        size = self.radius * 2
-        self.image = pygame.Surface((size, size), pygame.SRCALPHA)
-        pygame.draw.circle(self.image, self.color, (self.radius, self.radius), self.radius)
-        self.rect = self.image.get_rect(center=(round(x), round(y)))
+        self.model_scale = data["scale"]
+        self.weapon_offset = data["weapon_offset"]
+        self.leg_swing = data["leg_swing"]
+        self.stride = data["stride"]
+        self.parts = {part: self._load_image(path) for part, path in data["images"].items()}
+        if self.parts["cell"] is not None:
+            # tinted copy, the cached image stays white
+            self.parts["cell"] = self.parts["cell"].copy()
+            self.parts["cell"].fill(ENEMY_CELL_COLOR, special_flags=pygame.BLEND_RGB_MULT)
+
+        self.rect = pygame.Rect(0, 0, self.radius * 2, self.radius * 2)
+        self.rect.center = (round(x), round(y))
 
     @classmethod
     def _load_image(cls, path):
@@ -57,29 +68,72 @@ class Enemy(pygame.sprite.Sprite):
 
     def update(self, dt, bullets):
         self.cooldown_left = max(0.0, self.cooldown_left - dt)
+        self.recoil_timer = max(0.0, self.recoil_timer - dt)
+        self.moving = False
         if self.target is None or not self.target.alive():
             return
 
+        self.face_target()
         distance_left = self.target.distance_to(self.pos) - self.radius - self.attack_range
         if distance_left > RANGE_TOLERANCE:
             self.move_to_target(min(self.speed * dt, distance_left))
         elif self.cooldown_left == 0:
             self.attack(bullets)
             self.cooldown_left = self.attack_cooldown
+            self.recoil_timer = ENEMY_RECOIL_TIME
+
+    def face_target(self):
+        direction = pygame.Vector2(self.target.rect.center) - self.pos
+        self.angle = -math.degrees(math.atan2(direction.y, direction.x))
 
     def move_to_target(self, step):
         direction = pygame.Vector2(self.target.rect.center) - self.pos
         self.pos += direction.normalize() * step
         self.rect.center = (round(self.pos.x), round(self.pos.y))
+        self.moving = True
+        self.walk_distance += step
 
     # melee by default, ranged enemies override this
     def attack(self, bullets):
         self.target.take_damage(self.damage)
 
+    # forward shift of the left leg, the right one mirrors it
+    def leg_offset(self):
+        if not self.moving:
+            return 0.0
+        return math.sin(self.walk_distance / self.stride * math.tau) * self.leg_swing
+
+    # layers the model facing up
+    def compose_frame(self):
+        frame = pygame.Surface((ENEMY_CANVAS_SIZE, ENEMY_CANVAS_SIZE), pygame.SRCALPHA)
+        center = ENEMY_CANVAS_SIZE // 2
+
+        def blit(image, dx=0, dy=0):
+            frame.blit(image, image.get_rect(center=(center + dx, center + round(dy))))
+
+        def blit_pair(image, dx, right_dy, left_dy):
+            blit(image, dx, right_dy)
+            blit(pygame.transform.flip(image, True, False), -dx, left_dy)
+
+        swing = self.leg_offset()
+        blit_pair(self.parts["leg"], 0, swing, -swing)
+        blit(self.parts["base"])
+
+        recoil = ENEMY_RECOIL * self.recoil_timer / ENEMY_RECOIL_TIME
+        blit_pair(self.parts["weapon"], self.weapon_offset, recoil, recoil)
+
+        blit(self.parts["body"])
+        if self.parts["cell"] is not None:
+            blit(self.parts["cell"])
+        return frame
+
     # enemies draw themselves
     def draw(self, screen, camera):
-        screen_rect = camera.world_rect_to_screen(self.rect)
-        screen.blit(pygame.transform.scale(self.image, screen_rect.size), screen_rect)
+        size = max(1, round(ENEMY_CANVAS_SIZE * self.model_scale * camera.zoom))
+        scaled = pygame.transform.scale(self.compose_frame(), (size, size))
+        rotated = pygame.transform.rotate(scaled, self.angle + SPRITE_ANGLE_OFFSET)
+        center = camera.world_to_screen(self.pos.x, self.pos.y)
+        screen.blit(rotated, rotated.get_rect(center=(round(center[0]), round(center[1]))))
 
 
 class WarriorEnemy(Enemy):
