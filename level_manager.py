@@ -4,7 +4,8 @@ import pygame
 
 from building.building import Crystal
 from building.building_manager import BuildingManager
-from constants import CRYSTAL_HEALTH
+from constants import CRYSTAL_HEALTH, WAVES
+from wave_manager import WaveManager
 
 
 class LevelManager:
@@ -17,17 +18,14 @@ class LevelManager:
 
         self.enemies = pygame.sprite.Group()
         self.bullets = pygame.sprite.Group()
-        self.spawn_timer = 0.0
-        self.wave_enemies_total = 5
-        self.wave_enemies_spawned = 0
-        self.wave_delay_timer = 0.0
 
         self.build_manager = None
         self.crystal = None
+        self.wave_manager = None
 
         self.game_state = {
             "wave": 1,
-            "max_waves": 10,
+            "max_waves": len(WAVES),
             "gold": 200,
             "tower_hp": CRYSTAL_HEALTH,
             "tower_max_hp": CRYSTAL_HEALTH,
@@ -45,17 +43,13 @@ class LevelManager:
         """Reset all level entities and state to initial values."""
         self.enemies.empty()
         self.bullets.empty()
-        self.spawn_timer = 0.0
-        self.wave_enemies_total = 5
-        self.wave_enemies_spawned = 0
-        self.wave_delay_timer = 0.0
+        self.wave_manager = WaveManager(self.game_state)
 
         self.map_manager.load_level(self.game_state["selected_level"])
         self.build_manager = BuildingManager(self.screen, self.camera, self.map_manager)
         self.crystal = Crystal(self.map_manager.crystal_tile.x, self.map_manager.crystal_tile.y)
         self.build_manager.add_building(self.crystal)
 
-        self.game_state["wave"] = 1
         self.game_state["gold"] = 200
         self.game_state["tower_hp"] = CRYSTAL_HEALTH
         self.game_state["tower_max_hp"] = CRYSTAL_HEALTH

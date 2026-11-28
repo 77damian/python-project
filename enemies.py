@@ -6,21 +6,26 @@ from bullet import Bullet
 from constants import *
 
 class Enemy(pygame.sprite.Sprite):
-    """Walks to its target building and attacks it once in range.
+    """Walks to its target building and attacks it once in range."""
 
-    Subclasses define the stats:
-    color, radius (collision circle, world px), damage, speed (world px/s),
-    attack_range (world px, edge to edge), attack_cooldown (s), spawn_weight.
-    """
-
-    def __init__(self, x, y):
+    def __init__(self, x, y, enemy_id=1):
         super().__init__()
+        self.enemy_id = enemy_id
         self.pos = pygame.Vector2(x, y)  # position in world space
         self.target = None
         self.cooldown_left = 0.0
-        self.radius = 12
-        self.health = 100
-        self.gold_reward = 10
+
+        data = ENEMIES_DATA[enemy_id]
+        self.name = data["name"]
+        self.color = data["color"]
+        self.radius = data["radius"]
+        self.health = data["health"]
+        self.damage = data["damage"]
+        self.speed = data["speed"]
+        self.attack_range = data["attack_range"]
+        self.attack_cooldown = data["attack_cooldown"]
+        self.gold_reward = data["gold_reward"]
+        self.bullet_speed = data["bullet_speed"]
 
         # placeholder graphics
         size = self.radius * 2
@@ -66,55 +71,28 @@ class Enemy(pygame.sprite.Sprite):
         screen.blit(pygame.transform.scale(self.image, screen_rect.size), screen_rect)
 
 
-class Warrior(Enemy):
-    health = 100
-    color = "red"
-    radius = 12
-    damage = 10
-    speed = 60
-    attack_range = 4
-    attack_cooldown = 1.0
-    spawn_weight = 6
+class WarriorEnemy(Enemy):
+    ID = 1
+
+    def __init__(self, x, y):
+        super().__init__(x, y, enemy_id=self.ID)
 
 
-class Tank(Enemy):
-    health = 200
-    color = "navy"
-    radius = 24
-    damage = 40
-    speed = 30
-    attack_range = 4
-    attack_cooldown = 2.0
-    spawn_weight = 1
-    gold_reward = 25
+class TankEnemy(Enemy):
+    ID = 2
+
+    def __init__(self, x, y):
+        super().__init__(x, y, enemy_id=self.ID)
 
 
-class Archer(Enemy):
-    health = 80
-    color = "yellow"
-    radius = 10
-    damage = 6
-    speed = 70
-    attack_range = 180
-    attack_cooldown = 1.5
-    spawn_weight = 3
-    bullet_speed = 300
-    gold_reward = 15
+class ArcherEnemy(Enemy):
+    ID = 3
+
+    def __init__(self, x, y):
+        super().__init__(x, y, enemy_id=self.ID)
 
     def attack(self, bullets):
         bullets.add(Bullet(self.pos, self.target, self.damage, self.bullet_speed))
-
-
-ENEMY_TYPES = (Warrior, Tank, Archer)
-
-
-# random enemy type on the border of the world, heading for the target building
-def spawn_enemy(target):
-    weights = [enemy_type.spawn_weight for enemy_type in ENEMY_TYPES]
-    enemy_type = random.choices(ENEMY_TYPES, weights=weights)[0]
-    enemy = enemy_type(*random_edge_position())
-    enemy.set_target(target)
-    return enemy
 
 
 # random point on the border of the world
