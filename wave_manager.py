@@ -11,8 +11,9 @@ class WaveManager:
         3: ArcherEnemy,
     }
 
-    def __init__(self, game_state):
+    def __init__(self, game_state, spawn_box):
         self.game_state = game_state
+        self.spawn_box = spawn_box
         self.finished = False
         self.start_wave(1)
 
@@ -23,9 +24,9 @@ class WaveManager:
         self.timer = wave["delay"]
         self.game_state["wave"] = number
 
-    # on the border of the world, heading for the target building
+    # on the edge of the box, heading for the target building
     def spawn_enemy(self, enemy_id, target):
-        enemy = self.ENEMY_TYPES[enemy_id](*random_edge_position())
+        enemy = self.ENEMY_TYPES[enemy_id](*random_edge_position(self.spawn_box))
         enemy.set_target(target)
         return enemy
 

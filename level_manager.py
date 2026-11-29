@@ -43,9 +43,9 @@ class LevelManager:
         """Reset all level entities and state to initial values."""
         self.enemies.empty()
         self.bullets.empty()
-        self.wave_manager = WaveManager(self.game_state)
-
         self.map_manager.load_level(self.game_state["selected_level"])
+        self.camera.load_map(self.map_manager.cols, self.map_manager.rows)
+        self.wave_manager = WaveManager(self.game_state, self.camera.box)
         self.build_manager = BuildingManager(self.screen, self.camera, self.map_manager)
         self.crystal = Crystal(self.map_manager.crystal_tile.x, self.map_manager.crystal_tile.y)
         self.build_manager.add_building(self.crystal)

@@ -167,13 +167,13 @@ class ArcherEnemy(Enemy):
         bullets.add(bullet)
 
 
-# random point on the border of the world
-def random_edge_position():
+# random point on the edge of the box
+def random_edge_position(box):
     side = random.choice("NSWE")
     if side == "N":
-        return random.uniform(0, WORLD_WIDTH), 0
+        return random.uniform(box.left, box.right), box.top
     if side == "S":
-        return random.uniform(0, WORLD_WIDTH), WORLD_HEIGHT
+        return random.uniform(box.left, box.right), box.bottom
     if side == "W":
-        return 0, random.uniform(0, WORLD_HEIGHT)
-    return WORLD_WIDTH, random.uniform(0, WORLD_HEIGHT)
+        return box.left, random.uniform(box.top, box.bottom)
+    return box.right, random.uniform(box.top, box.bottom)
