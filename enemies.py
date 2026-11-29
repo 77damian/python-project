@@ -109,7 +109,7 @@ class Enemy(pygame.sprite.Sprite):
         center = ENEMY_CANVAS_SIZE // 2
 
         def blit(image, dx=0, dy=0):
-            frame.blit(image, image.get_rect(center=(center + dx, center + round(dy))))
+            frame.blit(image, image.get_rect(center=(center + dx, center + dy)))
 
         def blit_pair(image, dx, right_dy, left_dy):
             blit(image, dx, right_dy)
