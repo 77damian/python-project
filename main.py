@@ -5,7 +5,6 @@ import pygame
 from constants import *
 from camera import Camera
 from map import Map
-from enemies import *
 from level_manager import LevelManager
 from ui.ui_manager import UIManager
 from ui.screens.main_menu import create_main_menu
@@ -101,10 +100,7 @@ while True:
 
             level.build_manager.handle_keys(keys, place_clicked, game_state)
 
-            level.spawn_timer += dt
-            if level.spawn_timer >= ENEMY_SPAWN_INTERVAL and len(level.enemies) < MAX_ENEMIES:
-                level.spawn_timer = 0.0
-                level.enemies.add(spawn_enemy(level.crystal))
+            level.wave_manager.update(dt, level.enemies, level.crystal)
 
             alive_before = list(level.enemies)
             map_manager.update(pygame.mouse.get_pos())
@@ -116,9 +112,10 @@ while True:
                 if not enemy.alive():
                     game_state["gold"] += getattr(enemy, "gold_reward", 10)
             game_state["tower_hp"] = max(0, level.crystal.health)
-            if level.crystal.health <= 0 and not game_state["game_over"]:
+            lost = level.crystal.health <= 0
+            if (lost or level.wave_manager.finished) and not game_state["game_over"]:
                 game_state["game_over"] = True
-                game_state["level_won"] = False
+                game_state["level_won"] = not lost
                 ui_manager.set_screen("level_end")
 
         # --- Draw game world ---

@@ -5,23 +5,27 @@ from constants import *
 class Camera:
     def __init__(self):
         self.screen_width, self.screen_height = SCREEN_WIDTH, SCREEN_HEIGHT
-        self.world_width, self.world_height = WORLD_WIDTH, WORLD_HEIGHT
-        self.x, self.y = WORLD_WIDTH / 2, WORLD_HEIGHT/ 2
-        self.zoom = 1.0
         self.min_zoom, self.max_zoom = 0.75, 2.0
+        self.load_map(0, 0)  # real size is set on level load
+
+    # box covers the whole map, camera starts in its center
+    def load_map(self, cols, rows):
+        self.box = pygame.Rect(0, 0, cols * TILE_SIZE, rows * TILE_SIZE)
+        self.zoom = 1.0
+        self.x, self.y = self.box.center
 
     def clamp(self):
         view_height, view_width = self.screen_height / self.zoom, self.screen_width / self.zoom
 
-        if view_width >= self.world_width:
-            self.x = self.world_width / 2
+        if view_width >= self.box.width:
+            self.x = self.box.centerx
         else:
-            self.x = max(view_width / 2, min(self.world_width - view_width / 2, self.x))
+            self.x = max(self.box.left + view_width / 2, min(self.box.right - view_width / 2, self.x))
 
-        if view_height >= self.world_height:
-            self.y = self.world_height / 2
+        if view_height >= self.box.height:
+            self.y = self.box.centery
         else:
-            self.y = max(view_height / 2, min(self.world_height - view_height / 2, self.y))
+            self.y = max(self.box.top + view_height / 2, min(self.box.bottom - view_height / 2, self.y))
 
 
     def set_zoom(self, zoom):
