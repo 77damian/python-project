@@ -5,6 +5,7 @@ import pygame
 
 from bullet import Bullet
 from constants import *
+from enemy_ai import choose_target
 
 class Enemy(pygame.sprite.Sprite):
     """Walks to its target building and attacks it once in range."""
@@ -29,6 +30,7 @@ class Enemy(pygame.sprite.Sprite):
         self.damage = data["damage"]
         self.speed = data["speed"]
         self.attack_range = data["attack_range"]
+        self.aggro_range = data["aggro_range"]
         self.attack_cooldown = data["attack_cooldown"]
         self.gold_reward = data["gold_reward"]
         self.bullet_speed = data["bullet_speed"]
@@ -66,10 +68,11 @@ class Enemy(pygame.sprite.Sprite):
         if self.health <= 0:
             self.kill()
 
-    def update(self, dt, bullets):
+    def update(self, dt, bullets, buildings, crystal):
         self.cooldown_left = max(0.0, self.cooldown_left - dt)
         self.recoil_timer = max(0.0, self.recoil_timer - dt)
         self.moving = False
+        self.target = choose_target(self, buildings, crystal)
         if self.target is None or not self.target.alive():
             return
 

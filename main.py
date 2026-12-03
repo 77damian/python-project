@@ -104,7 +104,7 @@ while True:
 
             alive_before = list(level.enemies)
             map_manager.update(pygame.mouse.get_pos())
-            level.enemies.update(dt, level.bullets)
+            level.enemies.update(dt, level.bullets, level.build_manager.buildings, level.crystal)
             level.bullets.update(dt)
             level.build_manager.update(dt, pygame.mouse.get_pos(), level.enemies, level.bullets)
 
