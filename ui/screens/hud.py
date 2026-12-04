@@ -72,8 +72,14 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
         padding=0,
         gap=0,
     )
+
+    def wave_text():
+        if game_state["endless"]:
+            return f"WAVE {game_state['wave']}"
+        return f"WAVE {game_state['wave']}/{game_state['max_waves']}"
+
     wave_label = Label(
-        text=lambda: f"WAVE {game_state['wave']}/{game_state['max_waves']}",
+        text=wave_text,
         font_size=28,
         color=(255, 230, 100),
     )

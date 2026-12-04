@@ -116,6 +116,9 @@ while True:
             if (lost or level.wave_manager.finished) and not game_state["game_over"]:
                 game_state["game_over"] = True
                 game_state["level_won"] = not lost
+                if not lost:
+                    level.complete_level()
+                ui_manager.screens["level_end"].refresh()
                 ui_manager.set_screen("level_end")
 
         # --- Draw game world ---

@@ -1,6 +1,6 @@
-"""Level end screen (victory / game over) with Restart and Main Menu buttons."""
+"""Level end screen (victory / game over) with Next, Restart and Main Menu buttons."""
 
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT, LEVELS
 from ui import Frame, Button, Label
 
 
@@ -32,8 +32,13 @@ def create_level_end(ui_manager, game_state):
         border_width=2,
     )
 
+    def title_text():
+        if game_state.get("endless"):
+            return f"SURVIVED {game_state['wave'] - 1} WAVES"
+        return "LEVEL COMPLETE" if game_state.get("level_won") else "GAME OVER"
+
     title = Label(
-        text=lambda: "LEVEL COMPLETE" if game_state.get("level_won") else "GAME OVER",
+        text=title_text,
         font_size=36,
         color=(255, 220, 100),
     )
@@ -46,6 +51,27 @@ def create_level_end(ui_manager, game_state):
     def on_menu():
         game_state["restart_requested"] = True
         ui_manager.set_screen("main_menu")
+
+    # after the last level the next thing is endless mode
+    def on_next():
+        if game_state["selected_level"] < len(LEVELS):
+            game_state["selected_level"] += 1
+        else:
+            game_state["endless"] = True
+        on_restart()
+
+    next_btn = Button(
+        text=lambda: "Next Level" if game_state["selected_level"] < len(LEVELS) else "Endless Mode",
+        width=panel_w - 48,
+        height=46,
+        on_click=on_next,
+        bg_color=(50, 50, 80),
+        hover_color=(75, 75, 120),
+        press_color=(100, 100, 155),
+        text_color=(255, 255, 255),
+        font_size=22,
+    )
+    panel.add(next_btn)
 
     restart_btn = Button(
         text="Restart Level",
@@ -74,4 +100,12 @@ def create_level_end(ui_manager, game_state):
     panel.add(menu_btn)
 
     root.add(panel, x=panel.x, y=panel.y)
+
+    # the next button only appears after a win
+    def refresh():
+        next_btn.visible = game_state["level_won"]
+        panel.height = panel_h + (next_btn.height + panel.gap if next_btn.visible else 0)
+        panel.y = (SCREEN_HEIGHT - panel.height) // 2
+
+    root.refresh = refresh
     ui_manager.add_screen("level_end", root)

@@ -192,12 +192,49 @@ ENEMIES_DATA = {
 
 # delay and spawn_interval in seconds
 # enemies: {enemy id: count}, spawned in listed order
-WAVES = {
+# level number matches assets/maps/level{number}.txt
+LEVELS = {
     1: {
-        "delay": 5.0,
-        "spawn_interval": 1.5,
-        "enemies": {1: 5, 3: 3, 2: 1},
+        "gold": 300,
+        "waves": {
+            1: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 3}},
+            2: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 6}},
+            3: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 8, 2: 1}},
+        },
     },
+    2: {
+        "gold": 250,
+        "waves": {
+            1: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 5}},
+            2: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 8, 3: 2}},
+            3: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 10, 3: 3, 2: 2}},
+            4: {"delay": 10.0, "spawn_interval": 1.2, "enemies": {1: 12, 3: 5, 2: 3}},
+            5: {"delay": 10.0, "spawn_interval": 1.2, "enemies": {1: 14, 3: 6, 2: 4}},
+        },
+    },
+    3: {
+        "gold": 200,
+        "waves": {
+            1: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 5}},
+            2: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 8, 3: 3}},
+            3: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 8, 3: 3, 2: 2}},
+            4: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 10, 3: 5, 2: 2}},
+            5: {"delay": 10.0, "spawn_interval": 1.5, "enemies": {1: 10, 3: 5, 2: 3}},
+            6: {"delay": 10.0, "spawn_interval": 1.2, "enemies": {1: 12, 3: 6, 2: 4}},
+            7: {"delay": 10.0, "spawn_interval": 1.2, "enemies": {1: 14, 3: 8, 2: 5}},
+        },
+    },
+}
+
+# setup for the infinite level, multipliers apply per wave
+ENDLESS = {
+    "level": 3,
+    "gold": 300,
+    "delay": 8.0,
+    "spawn_interval": 1.5,
+    "min_spawn_interval": 0.15,
+    "enemies": {1: 4, 3: 1, 2: 1},
+    "multipliers": {"count": 1.15, "spawn_interval": 0.92},
 }
 
 
