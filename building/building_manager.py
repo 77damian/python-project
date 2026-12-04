@@ -13,8 +13,8 @@ class BuildingManager:
     }
     BUILDING_COSTS = {
         1: 50,
-        2: 80,
-        3: 100,
+        2: 100,
+        3: 150,
     }
 
     def __init__(self, screen, camera, map_manager):
