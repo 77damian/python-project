@@ -104,7 +104,7 @@ while True:
 
             alive_before = list(level.enemies)
             map_manager.update(pygame.mouse.get_pos())
-            level.enemies.update(dt, level.bullets)
+            level.enemies.update(dt, level.bullets, level.build_manager.buildings, level.crystal)
             level.bullets.update(dt)
             level.build_manager.update(dt, pygame.mouse.get_pos(), level.enemies, level.bullets)
 
@@ -116,6 +116,9 @@ while True:
             if (lost or level.wave_manager.finished) and not game_state["game_over"]:
                 game_state["game_over"] = True
                 game_state["level_won"] = not lost
+                if not lost:
+                    level.complete_level()
+                ui_manager.screens["level_end"].refresh()
                 ui_manager.set_screen("level_end")
 
         # --- Draw game world ---
