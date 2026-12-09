@@ -2,6 +2,7 @@
 
 import pygame
 
+from constants import HEALTH_BAR_FADE_TIME
 from .ui_element import UIElement
 
 
@@ -52,3 +53,33 @@ class Bar(UIElement):
 
         if self.border_width > 0 and self.border_color is not None:
             pygame.draw.rect(screen, self.border_color, bg_rect, self.border_width)
+
+def draw_entity_health_bar(
+    screen,
+    screen_rect,
+    health,
+    max_health,
+    timer,
+    zoom=1.0,
+    fill_color=(220, 60, 60),
+):
+    """Draw a temporary health bar above a world entity that fades out over time."""
+    if timer <= 0.0 or max_health <= 0 or health >= max_health or health <= 0:
+        return
+
+    alpha = 255 if timer >= HEALTH_BAR_FADE_TIME else max(0, int(255 * (timer / HEALTH_BAR_FADE_TIME)))
+    bar_w = max(16, round(screen_rect.width * 0.85))
+    bar_h = max(3, round(4 * zoom))
+    bar_x = screen_rect.centerx - bar_w // 2
+    bar_y = screen_rect.top - bar_h - max(3, round(4 * zoom))
+
+    bar_surf = pygame.Surface((bar_w, bar_h), pygame.SRCALPHA)
+    bar_surf.fill((30, 20, 25, alpha))
+
+    ratio = max(0.0, min(1.0, health / max_health))
+    fill_w = round(bar_w * ratio)
+    if fill_w > 0:
+        pygame.draw.rect(bar_surf, (*fill_color, alpha), (0, 0, fill_w, bar_h))
+
+    pygame.draw.rect(bar_surf, (20, 20, 30, alpha), (0, 0, bar_w, bar_h), 1)
+    screen.blit(bar_surf, (bar_x, bar_y))

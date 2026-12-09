@@ -7,8 +7,8 @@ with a secondary tower selection window (5 buttons).
 from typing import Dict, Any
 
 import pygame
-
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT, TOWERS_DATA, TOWER_BASE_IMAGES
+from building.building import Wall
+from constants import SCREEN_WIDTH, SCREEN_HEIGHT, TOWERS_DATA, TOWER_BASE_IMAGES, WALLS_DATA
 from ui import Frame, Button, Label, Bar
 
 
@@ -332,15 +332,18 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
         border_width=2,
     )
 
-    for i in range(1, num_walls + 1):
-        def _make_wall_click(idx=i):
+    for wall_id, wall_data in WALLS_DATA.items():
+        wall_icon = Wall.load_icon(wall_data["img"], wall_id)
+
+        def _make_wall_click(idx=wall_id):
             def handler():
-                game_state["selected_building"] = 1
+                game_state["selected_building"] = idx
                 wall_panel.hide()
+
             return handler
 
         w_button = Button(
-            text=f"Wall {i}",
+            text=f"{wall_data['name']}\n{wall_data['cost']}",
             width=t_btn_w,
             height=t_btn_h,
             on_click=_make_wall_click(),
@@ -348,7 +351,8 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
             hover_color=btn_hover,
             press_color=btn_press,
             text_color=(255, 255, 255),
-            font_size=18,
+            font_size=14,
+            icon=wall_icon,
         )
         wall_panel.add(w_button)
 

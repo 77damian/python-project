@@ -6,6 +6,7 @@ import pygame
 from bullet import Bullet
 from constants import *
 from enemy_ai import choose_target
+from ui.bar import draw_entity_health_bar
 
 class Enemy(pygame.sprite.Sprite):
     """Walks to its target building and attacks it once in range."""
@@ -27,6 +28,8 @@ class Enemy(pygame.sprite.Sprite):
         self.name = data["name"]
         self.radius = data["radius"]
         self.health = data["health"]
+        self.max_health = self.health
+        self.hp_bar_timer = 0.0
         self.damage = data["damage"]
         self.speed = data["speed"]
         self.attack_range = data["attack_range"]
@@ -65,10 +68,12 @@ class Enemy(pygame.sprite.Sprite):
 
     def take_damage(self, amount):
         self.health -= amount
+        self.hp_bar_timer = HEALTH_BAR_DURATION
         if self.health <= 0:
             self.kill()
 
     def update(self, dt, bullets, buildings, crystal):
+        self.hp_bar_timer = max(0.0, self.hp_bar_timer - dt)
         self.cooldown_left = max(0.0, self.cooldown_left - dt)
         self.recoil_timer = max(0.0, self.recoil_timer - dt)
         self.moving = False
@@ -137,6 +142,24 @@ class Enemy(pygame.sprite.Sprite):
         rotated = pygame.transform.rotate(scaled, self.angle + SPRITE_ANGLE_OFFSET)
         center = camera.world_to_screen(self.pos.x, self.pos.y)
         screen.blit(rotated, rotated.get_rect(center=(round(center[0]), round(center[1]))))
+
+        if self.hp_bar_timer > 0.0:
+            world_rect = pygame.Rect(
+                self.pos.x - self.radius,
+                self.pos.y - self.radius,
+                self.radius * 2,
+                self.radius * 2,
+            )
+            screen_rect = camera.world_rect_to_screen(world_rect)
+            draw_entity_health_bar(
+                screen,
+                screen_rect,
+                self.health,
+                self.max_health,
+                self.hp_bar_timer,
+                camera.zoom,
+                fill_color=(220, 60, 60),
+            )
 
 
 class WarriorEnemy(Enemy):

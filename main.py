@@ -34,6 +34,17 @@ create_level_end(ui_manager, game_state)
 # Start on main menu
 ui_manager.set_screen("main_menu")
 
+mouse_1_held = False
+
+def _is_mouse_over_hud(ui_mgr, pos):
+    hud = ui_mgr.overlays.get("hud")
+    if not hud or not hud.visible:
+        return False
+    for child in hud.children:
+        if child.visible and child.get_rect().collidepoint(pos):
+            return True
+    return False
+
 
 while True:
     dt = clock.tick(60) / 1000.0
@@ -45,14 +56,25 @@ while True:
             pygame.quit()
             sys.exit()
 
-        # Let UI handle event first — if consumed, skip game input
-        if ui_manager.handle_event(event):
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            mouse_1_held = False
+
+        over_hud = (
+                ui_manager.get_active_screen_name() == "game"
+                and hasattr(event, "pos")
+                and _is_mouse_over_hud(ui_manager, event.pos)
+        )
+
+        if ui_manager.handle_event(event) and (
+                ui_manager.get_active_screen_name() != "game" or over_hud
+        ):
             continue
 
         # Game-specific events (only when in "game" screen)
         if ui_manager.get_active_screen_name() == "game":
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_state.get("paused", False):
                 place_clicked = True
+                mouse_1_held = True
             elif event.type == pygame.MOUSEWHEEL and not game_state.get("paused", False):
                 camera.zoom_by(event.y * ZOOM_SPEED)
             elif event.type == pygame.KEYDOWN:
@@ -98,7 +120,7 @@ while True:
             if keys[pygame.K_s] or keys[pygame.K_DOWN]:
                 camera.move(0, camera_speed)
 
-            level.build_manager.handle_keys(keys, place_clicked, game_state)
+            level.build_manager.handle_keys(keys, place_clicked, game_state, mouse_1_held)
 
             level.wave_manager.update(dt, level.enemies, level.crystal)
 
@@ -120,6 +142,8 @@ while True:
                     level.complete_level()
                 ui_manager.screens["level_end"].refresh()
                 ui_manager.set_screen("level_end")
+        else:
+            mouse_1_held = False
 
         # --- Draw game world ---
         screen.fill("black")

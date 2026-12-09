@@ -15,6 +15,8 @@ class Tower(Building):
         self.level = 1  # wieża zawsze zaczyna na poziomie 1
 
         data = TOWERS_DATA[tower_id]
+        self.health = data.get("health", 100)
+        self.max_health = self.health
         self.name = data["name"]
         self.head = data["head"]
         self.damage = data["damage"]
@@ -197,6 +199,7 @@ class Tower(Building):
             self._blit_rotated_part(screen, camera, self.fire_img, self.get_muzzle_pos(), scale_x, scale_y)
 
         self._blit_rotated_part(screen, camera, self.head_img, self.rect.center, scale_x, scale_y)
+        self.draw_health_bar(screen, camera)
 
 
 class BaseTower(Tower):

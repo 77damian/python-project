@@ -1,7 +1,7 @@
 import pygame
 
 from constants import *
-from .building import Building
+from .building import Building, Wall, CopperWall, BerylliumWall
 from towers.towers import BaseTower, LongTower, AreaTower
 
 
@@ -9,12 +9,16 @@ class BuildingManager:
     BUILDING_TYPES = {
         1: BaseTower,
         2: LongTower,
-        3: AreaTower
+        3: AreaTower,
+        4: CopperWall,
+        5: BerylliumWall,
     }
     BUILDING_COSTS = {
-        1: 50,
-        2: 100,
-        3: 150,
+        1: TOWERS_DATA[1]["cost"],
+        2: TOWERS_DATA[2]["cost"],
+        3: TOWERS_DATA[3]["cost"],
+        4: WALLS_DATA[4]["cost"],
+        5: WALLS_DATA[5]["cost"],
     }
 
     def __init__(self, screen, camera, map_manager):
@@ -22,6 +26,7 @@ class BuildingManager:
 
         self.selected_building = None
         self.selected_building_id = None
+        self.last_grid_pos = (-1000 * TILE_SIZE, -1000 * TILE_SIZE)
         self.screen = screen
         self.camera = camera
         self.map_manager = map_manager
@@ -48,6 +53,7 @@ class BuildingManager:
         if building_cls is not None:
             self.selected_building_id = building_id
             self.selected_building = building_cls(-1000, -1000)
+            self.selected_building.change_location(*self.last_grid_pos)
 
     def clear_selection(self):
         self.selected_building = None
@@ -60,14 +66,10 @@ class BuildingManager:
         self.buildings.update(dt, enemies, bullets)
 
         if self.selected_building:
-            # 1. Convert screen mouse position to world coordinates
             world_x, world_y = self.camera.screen_to_world(mouse_pos[0], mouse_pos[1])
-
-            # 2. Snap coordinates to the grid
             grid_x = (world_x // TILE_SIZE) * TILE_SIZE
             grid_y = (world_y // TILE_SIZE) * TILE_SIZE
-
-            # 3. Move only the preview building
+            self.last_grid_pos = (grid_x, grid_y)
             self.selected_building.change_location(grid_x, grid_y)
 
     def draw(self):
@@ -77,15 +79,20 @@ class BuildingManager:
             can_place = self.can_place_building(self.selected_building)
             self.selected_building.draw_preview(self.screen, self.camera, can_place)
 
-    def handle_keys(self, keys, place_clicked=False, game_state=None):
+    def handle_keys(self, keys, place_clicked=False, game_state=None, mouse_1_held=False):
         if keys[pygame.K_1]:
             self.select_building(1)
         if keys[pygame.K_2]:
             self.select_building(2)
         if keys[pygame.K_3]:
             self.select_building(3)
+        if keys[pygame.K_4]:
+            self.select_building(4)
+        if keys[pygame.K_5]:
+            self.select_building(5)
 
-        if place_clicked and self.selected_building and self.can_place_building(self.selected_building):
+        should_place = place_clicked or (mouse_1_held and isinstance(self.selected_building, Wall))
+        if should_place and self.selected_building and self.can_place_building(self.selected_building):
             cost = self.BUILDING_COSTS.get(self.selected_building_id, 0)
             if game_state is None or game_state["gold"] >= cost:
                 if game_state is not None:
