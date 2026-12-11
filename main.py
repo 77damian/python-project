@@ -9,6 +9,7 @@ from level_manager import LevelManager
 from ui.ui_manager import UIManager
 from ui.screens.main_menu import create_main_menu
 from ui.screens.level_select import create_level_select
+from ui.screens.options import create_options
 from ui.screens.hud import create_hud
 from ui.screens.level_end import create_level_end
 
@@ -26,8 +27,9 @@ level = LevelManager(screen, camera, map_manager)
 game_state = level.game_state
 
 # Create all screens
-create_main_menu(ui_manager)
+create_main_menu(ui_manager, game_state)
 create_level_select(ui_manager, game_state)
+create_options(ui_manager, game_state)
 create_hud(ui_manager, game_state)
 create_level_end(ui_manager, game_state)
 
@@ -78,14 +80,19 @@ while True:
             elif event.type == pygame.MOUSEWHEEL and not game_state.get("paused", False):
                 camera.zoom_by(event.y * ZOOM_SPEED)
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_b and not game_state.get("paused", False):
-                    hud_overlay = ui_manager.overlays.get("hud")
+                kb = game_state["keybindings"]
+                hud_overlay = ui_manager.overlays.get("hud")
+                if event.key == kb["build"] and not game_state.get("paused", False):
                     if hud_overlay and hasattr(hud_overlay, "toggle_build_panel"):
                         hud_overlay.toggle_build_panel()
-                elif event.key == pygame.K_ESCAPE:
-                    hud_overlay = ui_manager.overlays.get("hud")
+                elif event.key == kb["pause"]:
                     if hud_overlay and hasattr(hud_overlay, "toggle_pause"):
                         hud_overlay.toggle_pause()
+                elif not game_state.get("paused", False) and hud_overlay and hasattr(hud_overlay, "trigger_build_slot"):
+                    for slot_idx, slot_key in enumerate(("slot_1", "slot_2", "slot_3"), start=1):
+                        if event.key == kb[slot_key]:
+                            hud_overlay.trigger_build_slot(slot_idx)
+                            break
 
     current_screen = ui_manager.get_active_screen_name()
 
@@ -109,15 +116,17 @@ while True:
                 game_state["selected_building"] = None
 
             keys = pygame.key.get_pressed()
+            kb = game_state["keybindings"]
+            bound_keys = set(kb.values())
             camera_speed = CAMERA_SPEED * dt / camera.zoom
 
-            if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+            if keys[kb["move_left"]] or (pygame.K_LEFT not in bound_keys and keys[pygame.K_LEFT]):
                 camera.move(-camera_speed, 0)
-            if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            if keys[kb["move_right"]] or (pygame.K_RIGHT not in bound_keys and keys[pygame.K_RIGHT]):
                 camera.move(camera_speed, 0)
-            if keys[pygame.K_w] or keys[pygame.K_UP]:
+            if keys[kb["move_up"]] or (pygame.K_UP not in bound_keys and keys[pygame.K_UP]):
                 camera.move(0, -camera_speed)
-            if keys[pygame.K_s] or keys[pygame.K_DOWN]:
+            if keys[kb["move_down"]] or (pygame.K_DOWN not in bound_keys and keys[pygame.K_DOWN]):
                 camera.move(0, camera_speed)
 
             level.build_manager.handle_keys(keys, place_clicked, game_state, mouse_1_held)
@@ -156,7 +165,7 @@ while True:
             bullet.draw(screen, camera)
         if not is_paused:
             keys = pygame.key.get_pressed()
-            if keys[pygame.K_x]:
+            if keys[game_state["keybindings"]["grid"]]:
                 map_manager.draw_grid()
         else:
             dim = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)

@@ -7,7 +7,7 @@ from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from ui import Frame, Button, Label
 
 
-def create_main_menu(ui_manager) -> None:
+def create_main_menu(ui_manager, game_state):
     """Build the main-menu screen and register it with *ui_manager*.
 
     The menu contains a centred title ("TOWER DEFENSE") and three vertically
@@ -72,6 +72,24 @@ def create_main_menu(ui_manager) -> None:
         font_size=24,
     )
     root.add(levels_btn)
+
+    # --- OPTIONS button ---------------------------------------------------
+    def _open_options() -> None:
+        game_state["options_return_screen"] = "main_menu"
+        ui_manager.set_screen("options")
+
+    options_btn = Button(
+        text="OPTIONS",
+        width=250,
+        height=50,
+        on_click=_open_options,
+        bg_color=btn_bg,
+        hover_color=btn_hover,
+        press_color=btn_press,
+        text_color=btn_text,
+        font_size=24,
+    )
+    root.add(options_btn)
 
     # --- EXIT button ------------------------------------------------------
     def _exit_game() -> None:

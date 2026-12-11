@@ -80,17 +80,6 @@ class BuildingManager:
             self.selected_building.draw_preview(self.screen, self.camera, can_place)
 
     def handle_keys(self, keys, place_clicked=False, game_state=None, mouse_1_held=False):
-        if keys[pygame.K_1]:
-            self.select_building(1)
-        if keys[pygame.K_2]:
-            self.select_building(2)
-        if keys[pygame.K_3]:
-            self.select_building(3)
-        if keys[pygame.K_4]:
-            self.select_building(4)
-        if keys[pygame.K_5]:
-            self.select_building(5)
-
         should_place = place_clicked or (mouse_1_held and isinstance(self.selected_building, Wall))
         if should_place and self.selected_building and self.can_place_building(self.selected_building):
             cost = self.BUILDING_COSTS.get(self.selected_building_id, 0)
