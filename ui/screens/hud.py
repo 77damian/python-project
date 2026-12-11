@@ -9,6 +9,7 @@ from typing import Dict, Any
 import pygame
 from building.building import Wall
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, TOWERS_DATA, TOWER_BASE_IMAGES, WALLS_DATA
+from settings import get_build_limits
 from ui import Frame, Button, Label, Bar
 
 
@@ -103,7 +104,7 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
             pause_menu.hide()
 
     menu_btn = Button(
-        text="Menu [Esc]",
+        text="Menu",
         width=110,
         height=32,
         on_click=toggle_pause,
@@ -168,6 +169,23 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
     )
     pause_menu.add(resume_btn)
 
+    def open_options():
+        game_state["options_return_screen"] = "game"
+        ui_manager.set_screen("options")
+
+    options_btn = Button(
+        text="Options",
+        width=230,
+        height=48,
+        on_click=open_options,
+        bg_color=(50, 50, 80),
+        hover_color=(75, 75, 120),
+        press_color=(100, 100, 155),
+        text_color=(255, 255, 255),
+        font_size=22,
+    )
+    pause_menu.add(options_btn)
+
     exit_to_menu_btn = Button(
         text="Main Menu",
         width=230,
@@ -210,12 +228,39 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
     btn_bg = (45, 45, 75)
     btn_hover = (70, 70, 115)
     btn_press = (95, 95, 145)
+    locked_bg = (28, 28, 42)
+    locked_text_color = (120, 120, 140)
+
+    def _dim_icon(icon):
+        dimmed = icon.copy()
+        dimmed.fill((90, 90, 90), special_flags=pygame.BLEND_RGB_MULT)
+        return dimmed
+
+    def _refresh_build_buttons(entries, max_unlocked):
+        for entry in entries:
+            btn = entry["button"]
+            if entry["order"] <= max_unlocked:
+                btn.bg_color = btn_bg
+                btn.hover_color = btn_hover
+                btn.press_color = btn_press
+                btn.text_color = (255, 255, 255)
+                btn.text = entry["unlocked_text"]
+                btn.icon = entry["icon"]
+            else:
+                btn.bg_color = locked_bg
+                btn.hover_color = locked_bg
+                btn.press_color = locked_bg
+                btn.text_color = locked_text_color
+                btn.text = entry["locked_text"]
+                btn.icon = entry["locked_icon"]
 
     # Wall button (toggles the wall selection panel)
     def toggle_wall_panel():
         wall_panel.toggle()
         if wall_panel.visible:
             tower_panel.hide()
+            _, max_walls = get_build_limits(game_state)
+            _refresh_build_buttons(wall_buttons, max_walls)
 
     wall_btn = Button(
         text="Wall",
@@ -235,6 +280,8 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
         tower_panel.toggle()
         if tower_panel.visible:
             wall_panel.hide()
+            max_towers, _ = get_build_limits(game_state)
+            _refresh_build_buttons(tower_buttons, max_towers)
 
     tower_btn = Button(
         text="Tower",
@@ -276,6 +323,7 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
     )
 
     base_icon = pygame.image.load(TOWER_BASE_IMAGES[1]).convert_alpha()
+    tower_buttons = []
 
     for i in range(1, num_towers + 1):
         tower_idx = i
@@ -288,15 +336,20 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
         tower_icon = pygame.Surface((icon_w, icon_h), pygame.SRCALPHA)
         tower_icon.blit(base_icon, base_icon.get_rect(center=(icon_w // 2, icon_h // 2)))
         tower_icon.blit(head_icon, head_icon.get_rect(center=(icon_w // 2, icon_h // 2)))
+        locked_tower_icon = _dim_icon(tower_icon)
 
-        def _make_tower_click(idx=tower_idx):
+        def _make_tower_click(idx=tower_idx, order=i):
             def handler():
+                max_towers, _ = get_build_limits(game_state)
+                if order > max_towers:
+                    return
                 game_state["selected_building"] = idx
                 tower_panel.hide()
             return handler
 
+        unlocked_text = f"{tower_data['name']}\n{tower_data['cost']}"
         t_button = Button(
-            text=f"{tower_data['name']}\n{tower_data['cost']}",
+            text=unlocked_text,
             width=t_btn_w,
             height=t_btn_h,
             on_click=_make_tower_click(),
@@ -308,6 +361,14 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
             icon=tower_icon,
         )
         tower_panel.add(t_button)
+        tower_buttons.append({
+            "order": i,
+            "button": t_button,
+            "unlocked_text": unlocked_text,
+            "locked_text": f"{tower_data['name']}\nLocked",
+            "icon": tower_icon,
+            "locked_icon": locked_tower_icon,
+        })
 
     tower_panel.hide()
     hud_root.add(tower_panel, x=tower_panel.x, y=tower_panel.y)
@@ -332,18 +393,24 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
         border_width=2,
     )
 
-    for wall_id, wall_data in WALLS_DATA.items():
+    wall_buttons = []
+    for order, (wall_id, wall_data) in enumerate(WALLS_DATA.items(), start=1):
         wall_icon = Wall.load_icon(wall_data["img"], wall_id)
+        locked_wall_icon = _dim_icon(wall_icon)
 
-        def _make_wall_click(idx=wall_id):
+        def _make_wall_click(idx=wall_id, wall_order=order):
             def handler():
+                _, max_walls = get_build_limits(game_state)
+                if wall_order > max_walls:
+                    return
                 game_state["selected_building"] = idx
                 wall_panel.hide()
 
             return handler
 
+        unlocked_text = f"{wall_data['name']}\n{wall_data['cost']}"
         w_button = Button(
-            text=f"{wall_data['name']}\n{wall_data['cost']}",
+            text=unlocked_text,
             width=t_btn_w,
             height=t_btn_h,
             on_click=_make_wall_click(),
@@ -355,6 +422,14 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
             icon=wall_icon,
         )
         wall_panel.add(w_button)
+        wall_buttons.append({
+            "order": order,
+            "button": w_button,
+            "unlocked_text": unlocked_text,
+            "locked_text": f"{wall_data['name']}\nLocked",
+            "icon": wall_icon,
+            "locked_icon": locked_wall_icon,
+        })
 
     wall_panel.hide()
     hud_root.add(wall_panel, x=wall_panel.x, y=wall_panel.y)
@@ -371,7 +446,7 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
             game_state["clear_building"] = True
 
     toggle_btn = Button(
-        text="Build [B]",
+        text="Build",
         width=110,
         height=45,
         on_click=toggle_build,
@@ -384,6 +459,21 @@ def create_hud(ui_manager, game_state: Dict[str, Any]) -> Dict[str, Any]:
     hud_root.add(toggle_btn, x=SCREEN_WIDTH - 130, y=SCREEN_HEIGHT - 65)
 
     hud_root.toggle_build_panel = toggle_build
+
+    def trigger_build_slot(slot_idx):
+        if tower_panel.visible:
+            if 1 <= slot_idx <= len(tower_buttons):
+                tower_buttons[slot_idx - 1]["button"].on_click()
+        elif wall_panel.visible:
+            if 1 <= slot_idx <= len(wall_buttons):
+                wall_buttons[slot_idx - 1]["button"].on_click()
+        elif build_panel.visible:
+            if slot_idx == 1:
+                toggle_wall_panel()
+            elif slot_idx == 2:
+                toggle_tower_panel()
+
+    hud_root.trigger_build_slot = trigger_build_slot
 
     # Register overlay
     ui_manager.add_overlay("hud", hud_root)

@@ -5,6 +5,7 @@ import pygame
 from building.building import Crystal
 from building.building_manager import BuildingManager
 from constants import CRYSTAL_HEALTH, ENDLESS, LEVELS
+from settings import load_keybindings
 from wave_manager import WaveManager, endless_waves
 
 
@@ -37,6 +38,8 @@ class LevelManager:
             "selected_level": 1,
             "endless": False,
             "unlocked_level": 1,  # len(LEVELS) + 1 unlocks endless
+            "keybindings": load_keybindings(),
+            "options_return_screen": "main_menu",
         }
 
         self.reset()
